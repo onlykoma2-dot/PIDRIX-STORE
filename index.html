@@ -364,8 +364,8 @@
         <div id="modalDesc" class="video-description"></div>
         <div id="modalLinks" style="margin-top:15px;"></div>
     </div>
-</div>
-<script type="importmap">
+            </div>
+            <script type="importmap">
     {
         "imports": {
             "three": "https://unpkg.com/three@0.128.0/build/three.module.js"
@@ -390,7 +390,6 @@
     renderer.setPixelRatio(window.devicePixelRatio);
     container.appendChild(renderer.domElement);
     
-    // إضاءة احترافية متعددة
     const ambientLight = new THREE.AmbientLight(0x111122);
     scene.add(ambientLight);
     
@@ -410,7 +409,6 @@
     colorLight.position.set(3, 2, 2);
     scene.add(colorLight);
     
-    // الكرة المركزية الرئيسية
     const geometry = new THREE.SphereGeometry(1.2, 128, 128);
     const material = new THREE.MeshStandardMaterial({
         color: 0x0055aa,
@@ -422,14 +420,12 @@
     const coreSphere = new THREE.Mesh(geometry, material);
     scene.add(coreSphere);
     
-    // حلقة داخلية متحركة
     const innerRingGeo = new THREE.TorusGeometry(1.05, 0.035, 128, 400);
     const innerRingMat = new THREE.MeshStandardMaterial({ color: 0x33ccff, emissive: 0x0088aa, emissiveIntensity: 0.7 });
     const innerRing = new THREE.Mesh(innerRingGeo, innerRingMat);
     innerRing.rotation.x = Math.PI / 2;
     scene.add(innerRing);
     
-    // نظام جسيمات دقيق
     const particleCount = 2500;
     const particlesGeometry = new THREE.BufferGeometry();
     const particlePositions = new Float32Array(particleCount * 3);
@@ -446,7 +442,6 @@
     const particles = new THREE.Points(particlesGeometry, particleMat);
     scene.add(particles);
     
-    // حلقتان خارجيتان
     const ringGeo = new THREE.TorusGeometry(1.6, 0.05, 128, 400);
     const ringMat = new THREE.MeshStandardMaterial({ color: 0x22aaff, emissive: 0x0066cc, emissiveIntensity: 0.5 });
     const ring1 = new THREE.Mesh(ringGeo, ringMat);
@@ -459,7 +454,6 @@
     ring2.rotation.x = Math.PI / 3;
     scene.add(ring2);
     
-    // خلفية نجوم
     const starGeo = new THREE.BufferGeometry();
     const starCount = 4000;
     const starPos = [];
@@ -473,7 +467,6 @@
     const stars = new THREE.Points(starGeo, starMat);
     scene.add(stars);
     
-    // مصباح متحرك للإضاءة الديناميكية
     const movingLight = new THREE.PointLight(0x00ccff, 0.9);
     movingLight.position.set(2, 1, 2);
     scene.add(movingLight);
@@ -539,7 +532,8 @@ function openModal(primeData) {
     modalVideo.play().catch(e => console.log("التشغيل التلقائي غير مسموح"));
     
     modalDesc.innerHTML = `<strong style="font-size:1.4rem; color:#00ccff;">${primeData.name}</strong><br>${primeData.desc}<br><span style="color: #ffaa00; font-size:1.1rem;">💰 السعر: تواصل معنا عبر الأزرار أدناه</span>`;
-     modalLinks.innerHTML = `
+    
+    modalLinks.innerHTML = `
         <a href="#" class="buy-link">💬 دردشة لثمن الحساب</a>
         <a href="#" class="buy-link">💰 الدفع واستلام الحساب</a>
         <div style="margin-top:12px;"><small style="color:#ccc;">© PIDRI.XX3</small></div>
@@ -554,7 +548,7 @@ function closeModalFunc() {
 }
 closeBtn.addEventListener('click', closeModalFunc);
 window.addEventListener('click', (e) => { if(e.target === modal) closeModalFunc(); });
-    const sections = {
+        const sections = {
         accounts: document.getElementById('accounts-section'),
         mods: document.getElementById('mods-section'),
         contact: document.getElementById('contact-section')
@@ -572,17 +566,50 @@ window.addEventListener('click', (e) => { if(e.target === modal) closeModalFunc(
     
     sections.accounts.classList.add('active-section');
     
-    // تشغيل الموسيقى - اسم الملف PIDRISON.mp3
-    const audioElement = new Audio('PIDRISON.mp3');
-    audioElement.loop = true;
-    audioElement.volume = 0.35;
+    // ========== نظام الصوت المتقدم ==========
+    // الأغنية الترحيبية (تُشغل مرة واحدة فقط عند دخول الموقع)
+    const welcomeSong = new Audio('PIDRISON.mp3');
+    welcomeSong.loop = false;   // مرة واحدة فقط
+    welcomeSong.volume = 0.4;
     
-    document.body.addEventListener('click', () => { 
-        audioElement.play().catch(e => console.log("انتظر تفاعل المستخدم"));
-    }, { once: true });
+    // الموسيقى الرئيسية (تبدأ بعد انتهاء الترحيبية وتستمر للأبد)
+    const mainMusic = new Audio('Px3.mp3');
+    mainMusic.loop = true;       // متكرر
+    mainMusic.volume = 0.35;
     
-    window.addEventListener('load', () => {
-        audioElement.play().catch(e => console.log("اضغط على الصفحة لتشغيل الموسيقى"));
+    let welcomeFinished = false;
+    
+    // عند انتهاء الأغنية الترحيبية، شغّل الموسيقى الرئيسية
+    welcomeSong.addEventListener('ended', function() {
+        if (!welcomeFinished) {
+            welcomeFinished = true;
+            mainMusic.play().catch(e => console.log("انتظر تفاعل المستخدم للموسيقى الرئيسية"));
+        }
+    });
+    
+    // محاولة تشغيل الأغنية الترحيبية عند تحميل الصفحة
+    function startWelcomeSong() {
+        welcomeSong.play().then(() => {
+            console.log("🎵 الأغنية الترحيبية تعمل (مرة واحدة)");
+        }).catch(e => {
+            console.log("المتصفح يمنع التشغيل التلقائي، انتظر تفاعل المستخدم");
+            // إذا منع المتصفح التشغيل التلقائي، نشغل الأغنية عند أول نقرة
+            document.body.addEventListener('click', function playOnClick() {
+                welcomeSong.play().catch(err => console.log("فشل التشغيل"));
+                document.body.removeEventListener('click', playOnClick);
+            }, { once: true });
+        });
+    }
+    
+    // بدء تشغيل الأغنية الترحيبية فور تحميل الصفحة
+    window.addEventListener('load', startWelcomeSong);
+    
+    // في حالة أن المستخدم تفاعل مع الصفحة قبل انتهاء الترحيبية
+    // نضمن أن الموسيقى الرئيسية ستشتغل بعد الترحيبية
+    document.body.addEventListener('click', function() {
+        if (!welcomeFinished && welcomeSong.paused) {
+            welcomeSong.play().catch(e => console.log("فشل تشغيل الترحيبية"));
+        }
     });
 </script>
 </body>
